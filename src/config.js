@@ -3,7 +3,7 @@ export const release = Object.freeze({
   version: '1.4.39',
   downloadPath: './downloads/lazy-applicant-1.4.39.zip',
   notes: [
-    'The side panel now lets you know when a newer release is available here.',
+    'Fixed update notifications after the website moved to its custom domain.',
     'Release notes and the download are now together on this website.',
     'Use the calendar to select dates in your master profile.'
   ]
