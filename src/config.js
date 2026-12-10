@@ -1,7 +1,7 @@
 // Update these values and include the matching ZIP in public/downloads.
 export const release = Object.freeze({
-  version: '1.4.39',
-  downloadPath: './downloads/lazy-applicant-1.4.39.zip',
+  version: '1.4.40',
+  downloadPath: './downloads/lazy-applicant-1.4.40.zip',
   notes: [
     'Fixed update notifications after the website moved to its custom domain.',
     'Release notes and the download are now together on this website.',
