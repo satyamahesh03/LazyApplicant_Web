@@ -1,13 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { release } from './config.js';
 import '../styles.css';
 
 const github = 'https://github.com/satyamahesh03/LazyApplicant';
 const mascot = './assets/mascot-mark.png';
 const heroScene = './assets/sleeping-under-tree.png';
+const awakeEyes = './assets/sloth-awake-eyes.png';
 
-function WindLeaf({ className }) {
-  return <span className={`wind-leaf ${className}`} aria-hidden="true"><svg viewBox="0 0 40 46" focusable="false"><path d="M20 2C32 9 37 26 20 43 3 28 7 11 20 2Z" /><path d="M20 7c2 12 2 23 0 32" /></svg></span>;
+function SleepZ() {
+  return <svg viewBox="0 0 42 48" focusable="false" aria-hidden="true"><path d="M10 8 C16 7 27 7 33 9 C36 10 36 13 33 16 L20 30 C24 29 28 29 32 30 C35 31 36 34 34 37 C33 39 29 39 26 39 L10 40 C7 40 5 38 6 35 C6 33 8 31 10 29 L23 15 C19 15 14 16 10 16 C7 16 5 14 6 11 C6 9 8 8 10 8 Z" fill="currentColor" /></svg>;
+}
+
+function isMobileOS() {
+  if (typeof navigator === 'undefined') return false;
+  return Boolean(navigator.userAgentData?.mobile) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 
 function useReveal() {
@@ -43,7 +50,7 @@ export function Header({ privacy = false }) {
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="site-header">
       <div className="container header-inner">
-        <a className="brand" href={privacy ? '/' : '#top'} aria-label="Lazy Applicant, home"><img src={mascot} width="44" height="44" alt="" /><span>Lazy Applicant</span></a>
+        <a className="brand" href={privacy ? '/' : '#top'} aria-label="Lazy Applicant, home"><img src={mascot} width="44" height="44" alt="" draggable="false" /><span>Lazy Applicant</span></a>
         <button className="menu-toggle" type="button" aria-expanded={open} aria-controls="site-nav" aria-label={open ? 'Close navigation' : 'Open navigation'} onClick={() => setOpen(!open)}><span /><span /><span /></button>
         <nav id="site-nav" className={`site-nav ${open ? 'is-open' : ''}`} aria-label="Main navigation" onClick={() => setOpen(false)}>
           <a href={`${home}#features`}>Features</a><a href={`${home}#install`}>How to install</a><a href={`${home}#faq`}>FAQ</a><a href={github} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
@@ -142,13 +149,45 @@ function Story() {
 
 export default function App() {
   useReveal();
+  const mobileDevice = isMobileOS();
+  const [showDesktopNotice, setShowDesktopNotice] = useState(false);
+  const [engaged, setEngaged] = useState(false);
+  const [clickedAwake, setClickedAwake] = useState(false);
+  const wakeTimer = useRef(null);
+  useEffect(() => () => window.clearTimeout(wakeTimer.current), []);
+  const wakeOnClick = () => {
+    window.clearTimeout(wakeTimer.current);
+    setClickedAwake(true);
+    wakeTimer.current = window.setTimeout(() => setClickedAwake(false), 2600);
+  };
+  const interactionHandlers = {
+    onPointerEnter: event => { if (event.pointerType === 'mouse' || event.pointerType === 'pen') setEngaged(true); },
+    onPointerLeave: event => { if (event.pointerType === 'mouse' || event.pointerType === 'pen') setEngaged(false); },
+    onFocus: () => { if (!mobileDevice) setEngaged(true); },
+    onBlur: () => setEngaged(false)
+  };
   return <>
     <Header />
     <main id="main">
-      <section className="hero" id="top" aria-labelledby="hero-title"><div className="hero-particles" aria-hidden="true">{Array.from({length:26},(_,i)=><i key={i} style={{'--x':`${(i*37+11)%100}%`,'--y':`${(i*59+9)%100}%`,'--t':`${i%5}s`}}/>)}</div><div className="container hero-grid"><div className="hero-copy"><p className="eyebrow hero-eyebrow"><span className="eyebrow-dot"/>A quick way to apply</p><h1 id="hero-title">Stop filling<br/><em>Start fulfilling.</em></h1><div className="hero-actions"><a className="button button-primary" href="#install">Download for Chrome <span aria-hidden="true">↗</span></a><a className="hero-link" href={github} target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">↗</span></a></div><p className="hero-note">Version {release.version} <span className="note-divider" aria-hidden="true">·</span> Installs through Chrome Developer mode</p><a className="scroll-cue" href="#story-title">Scroll to explore <span aria-hidden="true">↓</span></a></div><div className="hero-art"><div className="mascot-stage"><img src={heroScene} width="1254" height="1254" alt="Lazy Applicant’s sleeping sloth curled up on moss beneath a leafy tree"/><div className="wind-leaves" aria-hidden="true"><WindLeaf className="leaf-one"/><WindLeaf className="leaf-two"/><WindLeaf className="leaf-three"/><WindLeaf className="leaf-four"/></div><div className="dream-letters" aria-hidden="true"><span>z</span><span>z</span><span>z</span></div></div></div></div></section>
+      <section className="hero" id="top" aria-labelledby="hero-title"><div className="hero-particles" aria-hidden="true">{Array.from({length:26},(_,i)=><i key={i} style={{'--x':`${(i*37+11)%100}%`,'--y':`${(i*59+9)%100}%`,'--t':`${i%5}s`}}/>)}</div><div className="container hero-grid"><div className="hero-copy"><div className="hero-intro"><p className="eyebrow hero-eyebrow">A quick way to apply</p><h1 id="hero-title">Stop filling<br/><em>Start fulfilling.</em></h1></div><div className="hero-outro"><div className="hero-actions">{mobileDevice ? <button className="button button-primary button-mobile-info" type="button" {...interactionHandlers} onClick={() => { setShowDesktopNotice(true); wakeOnClick(); }}>Download for Chrome <span aria-hidden="true">↗</span></button> : <a className="button button-primary" href="#install" {...interactionHandlers} onClick={wakeOnClick}>Download for Chrome <span aria-hidden="true">↗</span></a>}<a className="hero-link" href={github} target="_blank" rel="noopener noreferrer" {...interactionHandlers} onClick={wakeOnClick}>View on GitHub <span aria-hidden="true">↗</span></a></div>{mobileDevice && showDesktopNotice && <p className="desktop-guidance" role="status">Lazy Applicant is available for desktop Chrome. Open this page on a computer to download and install the extension.</p>}<p className="hero-note">Version {release.version} <span className="note-divider" aria-hidden="true">·</span> Installs through Chrome Developer mode</p><a className="scroll-cue" href="#story-title">Scroll to explore <span aria-hidden="true">↓</span></a></div></div><div className="hero-art"><div className={`mascot-stage ${engaged || clickedAwake ? "is-awake" : ""}`}><img src={heroScene} width="1254" height="1254" alt="Lazy Applicant’s sloth resting under a leafy tree" draggable="false"/><img className="awake-eyes" src={awakeEyes} width="1254" height="1254" alt="" aria-hidden="true" draggable="false"/><div className="tree-leaves" aria-hidden="true"><img className="tree-leaf tree-leaf-left" src={heroScene} width="1254" height="1254" alt="" draggable="false"/><img className="tree-leaf tree-leaf-center" src={heroScene} width="1254" height="1254" alt="" draggable="false"/><img className="tree-leaf tree-leaf-right" src={heroScene} width="1254" height="1254" alt="" draggable="false"/></div><div className="dream-letters" aria-hidden="true"><span><SleepZ /></span><span><SleepZ /></span><span><SleepZ /></span></div></div></div></div></section>
       <Story/>
       <section className="section features-section" id="features" aria-labelledby="features-title"><div className="container"><div className="section-heading" data-reveal><div><p className="eyebrow">WHAT IT DOES</p><h2 id="features-title">The details, handled.</h2></div><p>Useful tools for the parts of applying that you repeat. You stay in control of every submission.</p></div><div className="features-grid">{features.map((item, i) => <article className={`feature-card ${item.tone || ''}`} data-reveal style={{'--delay':`${(i % 3) * 85}ms`}} key={item.title}><div className="feature-icon" aria-hidden="true">{String(i + 1).padStart(2,'0')}</div><h3>{item.title}</h3><p>{item.text}</p></article>)}</div></div></section>
-      <section className="section install-section" id="install" aria-labelledby="install-title"><div className="container install-grid"><div className="install-aside" data-reveal><p className="eyebrow">GET STARTED</p><h2 id="install-title">Up and running<br/>in a few steps.</h2><p>Lazy Applicant is installed as an unpacked Chrome extension. Keep its extracted folder in a permanent place so Chrome can continue to load it.</p><a className="text-link" href={release.downloadPath} download>Download extension ZIP <span aria-hidden="true">↗</span></a></div><div className="install-panel" data-reveal><ol className="steps"><li><span className="step-num">1</span><div><h3>Download and extract</h3><p>Download the extension ZIP, then extract it into a permanent folder.</p></div></li><li><span className="step-num">2</span><div><h3>Open Chrome extensions</h3><p>Paste this address into Chrome’s address bar:</p><CopyAddress/></div></li><li><span className="step-num">3</span><div><h3>Enable Developer mode</h3><p>Turn on <strong>Developer mode</strong> in the top right of the extensions page.</p></div></li><li><span className="step-num">4</span><div><h3>Load the folder</h3><p>Click <strong>Load unpacked</strong>, then select the extracted folder containing <code>manifest.json</code>.</p></div></li><li><span className="step-num">5</span><div><h3>Complete your profile</h3><p>Open Lazy Applicant and fill out <strong>Master profile</strong>. You’re ready to use it on supported forms.</p></div></li></ol></div></div></section>
+      <section className="section install-section" id="install" aria-labelledby="install-title"><div className="container install-grid"><div className="install-aside" data-reveal><p className="eyebrow">GET STARTED</p><h2 id="install-title">Up and running<br/>in a few steps.</h2><p>Lazy Applicant is installed as an unpacked Chrome extension. Keep its extracted folder in a permanent place so Chrome can continue to load it.</p>{mobileDevice ? <p className="install-desktop-guidance" role="note"><strong>Desktop Chrome required</strong><span>Open this page on a desktop or laptop to download the extension ZIP and follow the installation steps.</span></p> : <a className="text-link" href={release.downloadPath} download>Download extension ZIP <span aria-hidden="true">↗</span></a>}</div><div className="install-panel" data-reveal><ol className="steps"><li><span className="step-num">1</span><div><h3>Download and extract</h3><p>Download the extension ZIP, then extract it into a permanent folder.</p></div></li><li><span className="step-num">2</span><div><h3>Open Chrome extensions</h3><p>Paste this address into Chrome’s address bar:</p><CopyAddress/></div></li><li><span className="step-num">3</span><div><h3>Enable Developer mode</h3><p>Turn on <strong>Developer mode</strong> in the top right of the extensions page.</p></div></li><li><span className="step-num">4</span><div><h3>Load the folder</h3><p>Click <strong>Load unpacked</strong>, then select the extracted folder containing <code>manifest.json</code>.</p></div></li><li><span className="step-num">5</span><div><h3>Complete your profile</h3><p>Open Lazy Applicant and fill out <strong>Master profile</strong>. You’re ready to use it on supported forms.</p></div></li></ol></div></div></section>
+      <section className="section release-section" id="updates" aria-labelledby="release-title">
+        <div className="container release-grid">
+          <div>
+            <p className="eyebrow">LATEST RELEASE · {release.version}</p>
+            <h2 id="release-title">What’s new in Lazy Applicant</h2>
+            <ul>{release.notes.map(note => <li key={note}>{note}</li>)}</ul>
+          </div>
+          <div className="install-panel">
+            <h3>Updating an existing install?</h3>
+            <p>Extract the new ZIP and replace the files in the same folder Chrome already loads. Then click <strong>Reload</strong> on the Lazy Applicant card at <code>chrome://extensions</code> to keep your saved profile and tracker.</p>
+            {mobileDevice ? <p>Open this page in desktop Chrome to download the ZIP.</p> :
+              <a className="text-link" href={release.downloadPath} download>Download v{release.version} <span aria-hidden="true">↗</span></a>}
+          </div>
+        </div>
+      </section>
       <section className="section faq-section" id="faq" aria-labelledby="faq-title"><div className="container faq-grid"><div data-reveal><p className="eyebrow">GOOD TO KNOW</p><h2 id="faq-title">Questions, answered.</h2><p className="faq-lede">A few details to know before you install.</p></div><div className="faq-list" data-reveal>{faqs.map(([question,answer]) => <details key={question}><summary>{question}<span aria-hidden="true"/></summary><p>{answer}</p></details>)}</div></div></section>
     </main>
     <Footer />

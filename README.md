@@ -19,7 +19,7 @@ The privacy page uses `/privacy` in development and on Vercel. Vercel rewrites d
 1. Put the new extension ZIP in `public/downloads/`. The ZIP must contain `manifest.json` at its top level.
 2. Change `version` and `downloadPath` in `src/config.js`. Both download links and the displayed version use this file.
 
-The current built download is `dist/downloads/lazy-applicant-1.4.35.zip`.
+The current built download is `dist/downloads/lazy-applicant-1.4.38.zip`.
 
 ## Deploy on Vercel
 
