@@ -12,7 +12,7 @@ npm run build
 
 The production site is generated in `dist/`.
 
-The privacy page uses `/privacy` in development and on Vercel. Vercel rewrites direct requests for `/privacy` to the built `privacy.html`, including page reloads.
+The privacy page lives in `src/Privacy.jsx` and uses `/privacy` in development and on Vercel. Both pages share `index.html` and `src/main.jsx`. Vercel rewrites direct requests for `/privacy` to `index.html`, and React renders the privacy component, including on page reloads.
 
 ## Update a release
 
