@@ -139,6 +139,8 @@ body{display:flex;flex-direction:column;min-height:100vh}
 .hero-art .mascot-stage .awake-eyes{position:absolute;inset:0;width:100%;height:auto;opacity:0;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 6.2% 5% at 35.5% 73%,#000 55%,transparent 95%),radial-gradient(ellipse 6.2% 5% at 49% 69.5%,#000 55%,transparent 95%);mask-image:radial-gradient(ellipse 6.2% 5% at 35.5% 73%,#000 55%,transparent 95%),radial-gradient(ellipse 6.2% 5% at 49% 69.5%,#000 55%,transparent 95%)}
 .hero-art .mascot-stage.is-awake .awake-eyes{opacity:1;animation:awake-blink 3.2s step-end infinite}
 .mascot-stage.is-awake .dream-letters{display:none}
+.mascot-wake-trigger{position:absolute;left:23%;top:54%;width:57%;height:35%;padding:0;border:0;border-radius:48%;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mascot-wake-trigger:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
 @keyframes awake-blink{0%,20%,24%,75%,79%,100%{opacity:1}21%,23%,76%,78%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.hero-art .mascot-stage.is-awake .awake-eyes{animation:none;opacity:1}}
 
